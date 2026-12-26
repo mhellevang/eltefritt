@@ -1240,10 +1240,10 @@
   function syncThemeColorMeta(choice) {
     document.querySelectorAll('meta[name="theme-color"]').forEach(m => {
       if (choice === 'light' || choice === 'dark') {
-        m.setAttribute('content', choice === 'dark' ? '#191713' : '#f1efe9');
+        m.setAttribute('content', choice === 'dark' ? '#24417a' : '#c4d5f2');
       } else {
         const media = m.getAttribute('media') || '';
-        m.setAttribute('content', media.includes('dark') ? '#191713' : '#f1efe9');
+        m.setAttribute('content', media.includes('dark') ? '#24417a' : '#c4d5f2');
       }
     });
   }
