@@ -546,7 +546,7 @@
       'footer.line1': 'No-knead calculator · based on the Jim Lahey method',
       'footer.line2': 'Amounts are per loaf × number of loaves. Adjust to taste and experience.',
       'footer.pizza': 'Making pizza?',
-      'footer.pizzaLink': 'Try Eltevill (in Norwegian)'
+      'footer.pizzaLink': 'Try Eltevill'
     }
   };
 
