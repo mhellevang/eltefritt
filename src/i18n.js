@@ -283,7 +283,9 @@
 
       // ── Footer ──
       'footer.line1': 'Eltefritt-kalkulator · etter Jim Laheys oppskrift',
-      'footer.line2': 'Mengder er per brød × antall brød. Tilpass etter erfaring og bakebehov.'
+      'footer.line2': 'Mengder er per brød × antall brød. Tilpass etter erfaring og bakebehov.',
+      'footer.pizza': 'Skal du lage pizza?',
+      'footer.pizzaLink': 'Prøv Eltevill'
     },
 
     en: {
@@ -542,7 +544,9 @@
 
       // ── Footer ──
       'footer.line1': 'No-knead calculator · based on the Jim Lahey method',
-      'footer.line2': 'Amounts are per loaf × number of loaves. Adjust to taste and experience.'
+      'footer.line2': 'Amounts are per loaf × number of loaves. Adjust to taste and experience.',
+      'footer.pizza': 'Making pizza?',
+      'footer.pizzaLink': 'Try Eltevill (in Norwegian)'
     }
   };
 
