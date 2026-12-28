@@ -542,6 +542,12 @@ test('rundstykker: kortere steking og etterheving gir kortere totaltid', () => {
   assert.equal(loaf - rolls, (L.BAKE_MIN - L.ROLLS_BAKE_MIN) + (L.SECOND_PROOF_HOURS - L.ROLLS_SECOND_PROOF_HOURS) * 60);
 });
 
+test('rundstykker: gjæren regnes med samme etterheving som planen', () => {
+  const loaf = L.modeEffectiveHours({ ...baseState, temperatureC: 21 });
+  const rolls = L.modeEffectiveHours({ ...baseState, temperatureC: 21, product: 'rolls' });
+  assert.ok(Math.abs((loaf - rolls) - (L.SECOND_PROOF_HOURS - L.ROLLS_SECOND_PROOF_HOURS)) < 1e-9);
+});
+
 test('rundstykker: antall brød teller ikke, det er én deig', () => {
   const r = L.computeRecipe({ ...baseState, product: 'rolls', loaves: 3 });
   assert.equal(r.flourTotal, 500);

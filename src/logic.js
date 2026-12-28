@@ -352,11 +352,11 @@
     const waterTempC = state.waterTempC != null ? state.waterTempC : state.temperatureC;
     const hydration = state.hydration != null ? state.hydration : 75;
     // Andrehevingen skjer ved romtemp etter at deigen har equilibrert, så den
-    // bidrar med SECOND_PROOF_HOURS skalert med romtempfaktoren.
+    // bidrar med etterhevingstiden skalert med romtempfaktoren.
     const secondProofFactor = fermentationFactor(state.temperatureC);
     if (state.mode === 'classic') {
       const bulk = effectiveBulkHours(state.riseHours, state.temperatureC, waterTempC, hydration);
-      return bulk + SECOND_PROOF_HOURS * secondProofFactor;
+      return bulk + secondProofHours(state.product) * secondProofFactor;
     }
     if (state.mode === 'cold') {
       const bulk = effectiveBulkHours(state.bulkHours, state.temperatureC, waterTempC, hydration);
