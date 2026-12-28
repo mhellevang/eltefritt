@@ -16,7 +16,7 @@
   const {
     FLOUR_TYPES, ADDIN_TYPES, ADDIN_MAX_PCT,
     addMinutes, modeTotalMinutes, riseDoneMinutes, planWindow,
-    sourCoupling
+    sourCoupling, isMixer
   } = window.EltefrittLogic;
 
   const { createVarsling } = window.EltefrittVarsling;
@@ -810,7 +810,9 @@
     }
     $('#bake-summary').textContent = [
       t('product.' + state.product), t('leaven.' + state.leaven),
-      t('mode.' + state.mode + '.label'), fmtTemp(state.temperatureC)
+      t('mode.' + state.mode + '.label'),
+      ...(isMixer(state.method) ? [t('method.mixer')] : []),
+      fmtTemp(state.temperatureC)
     ].join(' · ');
     refreshCountdown(varsling.arm(alarmTargetDate().getTime()));
   }
@@ -975,7 +977,7 @@
   // den bare ut. Grensene kommer fra FIELDS, ikke fra DOM-en.
   function resyncSourFromLead() {
     if (state.leaven !== 'sourdough') return;
-    const d = sourCoupling(state, Plantilstand.FIELDS);
+    const d = sourCoupling(state, Plantilstand.fieldsFor(state));
     state[d.field] = d.value;
     const input = document.getElementById(Plantilstand.FIELDS[d.field].inputId);
     if (input) {
@@ -987,6 +989,18 @@
     const note = $('#sour-clamp-note');
     note.hidden = !d.note;
     note.textContent = d.note ? td(d.note.key, d.note.params) : '';
+  }
+
+  // Laveste bulkheving i Klassisk avhenger av metoden.
+  function syncRiseRange() {
+    const { min, max } = Plantilstand.fieldsFor(state).riseHours;
+    state.riseHours = Math.max(min, state.riseHours);
+    const input = $('#rise-time');
+    input.min = min;
+    input.value = state.riseHours;
+    refreshStepperVisual(input);
+    const marks = [min, Math.round((min + max) / 2), max];
+    $$('#classic-controls [data-time-mark]').forEach((el, i) => el.setAttribute('data-time-mark', marks[i]));
   }
 
   // ---- Wire up controls ----
@@ -1086,6 +1100,16 @@
       resyncSourFromLead();
     }
     update();
+  });
+
+  $$('.seg button[data-method]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.method = btn.dataset.method;
+      renderSegment($$('.seg button[data-method]'), state.method, 'method');
+      syncRiseRange();
+      resyncSourFromLead();
+      update();
+    });
   });
 
   $$('.seg button[data-mode]').forEach(btn => {
@@ -1310,6 +1334,7 @@
   // grensene sine fra FIELDS, så det finnes bare én kopi av hvert område.
   renderSegment($$('.seg button[data-loaves]'), state.loaves, 'loaves');
   renderSizes();
+  renderSegment($$('.seg button[data-method]'), state.method, 'method');
   renderSegment($$('.seg button[data-mode]'), state.mode, 'mode');
   renderSegment($$('.seg button[data-product]'), state.product, 'product');
   renderSegment($$('.seg button[data-leaven]'), state.leaven, 'leaven');
@@ -1321,6 +1346,7 @@
     el.max = f.max;
     if (state[name] != null) el.value = state[name];
   });
+  syncRiseRange();
 
   // Init steppers etter at input.value er satt (initStepper synker visualet)
   ['hydration', 'temp', 'water-temp', 'rise-time', 'bulk-time', 'cold-time', 'cold-temp', 'sour-inoculation'].forEach(id => {

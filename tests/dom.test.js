@@ -529,3 +529,34 @@ test('tilsetning: glideren stopper ved taket for summen', async () => {
     close();
   }
 });
+
+test('kjøkkenmaskin: bulkhevingen kan gå under 4 t, og løftes igjen for eltefri', async () => {
+  const { window, document, close } = await loadPage();
+  try {
+    const slider = document.getElementById('rise-time');
+    fire(window, document.querySelector('button[data-method="mixer"]'), 'click');
+    assert.equal(slider.min, '1');
+    slider.value = '2';
+    fire(window, slider, 'input');
+    assert.equal(document.getElementById('time-value').textContent, '2');
+    assert.match(document.getElementById('plan-steps').textContent, /elting/i);
+    assert.equal(window.getComputedStyle(document.getElementById('water-temp-inline')).display, 'none');
+
+    fire(window, document.querySelector('button[data-method="noKnead"]'), 'click');
+    assert.equal(slider.min, '4');
+    assert.equal(document.getElementById('time-value').textContent, '4');
+    assert.doesNotMatch(document.getElementById('plan-steps').textContent, /elting/i);
+  } finally {
+    close();
+  }
+});
+
+test('kjøkkenmaskin: kort bulkheving overlever omstart', async () => {
+  const { document, close } = await loadPage({ seedState: { method: 'mixer', riseHours: 2 } });
+  try {
+    assert.equal(document.getElementById('rise-time').value, '2');
+    assert.equal(document.getElementById('time-value').textContent, '2');
+  } finally {
+    close();
+  }
+});

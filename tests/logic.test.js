@@ -614,3 +614,54 @@ test('modeInstructions: eget tilsetningssteg før blanding, bare når noe er val
   const steps = L.modeInstructions({ ...state, addins: [{ type: 'sesam', pct: 5 }] });
   assert.equal(steps[0].titleKey, 'step.addins.title');
 });
+
+// ─── Kjøkkenmaskin ─────────────────────────────────────────────────────────
+
+const mixerState = { ...baseState, method: 'mixer', riseHours: 2 };
+
+test('kjøkkenmaskin: vanntemperaturen påvirker ikke gjærmengden', () => {
+  const cold = L.modeEffectiveHours({ ...mixerState, waterTempC: 8 });
+  const warm = L.modeEffectiveHours({ ...mixerState, waterTempC: 35 });
+  assert.equal(cold, warm);
+});
+
+test('kjøkkenmaskin: 1–2 t bulk gir gjær som i vanlige eltede brød', () => {
+  // King Arthur ligger på rundt 1,2–1,7 % med 1–2 t førsteheving.
+  [1, 2].forEach(riseHours => {
+    const { yeastPct } = L.computeRecipe({ ...mixerState, riseHours });
+    assert.ok(yeastPct > 0.7 && yeastPct < 1.7, `${riseHours} t ga ${yeastPct} %`);
+  });
+});
+
+test('kjøkkenmaskin: eltingen kommer før hevingen i plan, alarm og totaltid', () => {
+  const start = new Date(2020, 0, 1, 10, 0);
+  ['classic', 'cold'].forEach(mode => {
+    const state = { ...mixerState, mode };
+    const plain = { ...state, method: 'noKnead' };
+    assert.equal(L.modeTotalMinutes(state) - L.modeTotalMinutes(plain), L.KNEAD_MIN);
+    assert.equal(L.riseDoneMinutes(state) - L.riseDoneMinutes(plain), L.KNEAD_MIN);
+
+    const items = L.modePlanItems(state, start);
+    assert.equal(items[0].key, 'plan.knead');
+    assert.equal(items[1].time.getTime(), L.addMinutes(start, L.KNEAD_MIN).getTime());
+    assert.equal(items.length, L.modePlanItems(plain, start).length + 2);
+    const intoOven = items.filter(i => i.kind === 'step').at(-1).time;
+    assert.equal(L.addMinutes(intoOven, L.BAKE_MIN).getTime(),
+      L.addMinutes(start, L.modeTotalMinutes(state)).getTime());
+  });
+});
+
+test('kjøkkenmaskin: ingen instruks ber deg la være å elte eller brette deigen', () => {
+  const { MESSAGES } = require('../src/i18n.js');
+  for (const leaven of ['dry', 'fresh', 'sourdough']) {
+    for (const mode of ['classic', 'cold']) {
+      const keys = L.modeInstructions({ ...mixerState, leaven, mode, addins: [{ type: 'valnott', pct: 10 }] })
+        .flatMap(s => [s.titleKey, s.bodyKey, ...(s.params && s.params.intro ? [s.params.intro.i18n] : [])]);
+      assert.ok(keys.includes('step.knead.body'));
+      keys.forEach(k => {
+        assert.ok(MESSAGES.nb[k] && MESSAGES.en[k], `mangler ${k}`);
+        assert.doesNotMatch(MESSAGES.nb[k], /ikke elt|stretch/i);
+      });
+    }
+  }
+});

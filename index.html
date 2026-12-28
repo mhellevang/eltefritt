@@ -660,6 +660,8 @@
     gap: 0.4rem;
   }
 
+  .water-temp-inline[hidden] { display: none; }
+
   .water-temp-inline .step-btn {
     width: 32px;
     height: 32px;
@@ -1284,6 +1286,17 @@
 
     <div class="field">
       <div class="field-label">
+        <span data-i18n="field.method">Metode</span>
+      </div>
+      <div class="seg" style="--cols: 2" role="group" aria-label="Metode" data-i18n-aria-label="field.method">
+        <button data-method="noKnead" aria-pressed="true" data-i18n="method.noKnead">Eltefri</button>
+        <button data-method="mixer" aria-pressed="false" data-i18n="method.mixer">Kjøkkenmaskin</button>
+      </div>
+      <p class="helper-text" id="method-detail">Tiden bygger glutenet.</p>
+    </div>
+
+    <div class="field">
+      <div class="field-label">
         <span data-i18n="field.leaven">Heveform</span>
       </div>
       <div class="seg" style="--cols: 3" role="group" aria-label="Heveform" data-i18n-aria-label="field.leaven">
@@ -1323,7 +1336,7 @@
       </div>
     </div>
 
-    <div class="field">
+    <div class="field" id="water-temp-field">
       <div class="field-label">
         <span><span data-i18n="field.waterTemp">Vanntemperatur</span> <span class="field-label-sub" id="water-temp-grams">til 323 g vann</span></span>
         <span class="field-value"><span id="water-temp-value">21</span><span class="temp-unit">°C</span></span>
@@ -1359,7 +1372,7 @@
           <span data-time-mark="14">14 t</span>
           <span data-time-mark="24">24 t</span>
         </div>
-        <p class="helper-text" data-i18n="helper.riseTime">12–18 timer gir best smak og struktur. Kortere tid krever mer gjær.</p>
+        <p class="helper-text" id="rise-time-detail">12–18 timer gir best smak og struktur. Kortere tid krever mer gjær.</p>
       </div>
     </div>
 
@@ -1488,7 +1501,7 @@
 
     <div class="ingredient ingredient-water">
       <span class="name"><span data-i18n="ingredient.water">Vann</span> <span class="sub" id="water-sub">romtemperert</span></span>
-      <span class="water-temp-inline" data-stepper-for="water-temp">
+      <span class="water-temp-inline" id="water-temp-inline" data-stepper-for="water-temp">
         <button type="button" class="step-btn" data-step-dir="-1" aria-label="Reduser vanntemperatur">−</button>
         <span class="water-temp-inline-value"><span id="water-temp-inline-value">21</span><span class="temp-unit">°C</span></span>
         <button type="button" class="step-btn" data-step-dir="1" aria-label="Øk vanntemperatur">+</button>

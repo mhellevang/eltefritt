@@ -41,6 +41,8 @@
     // Vanntemp. Default = romtemp; slutter å følge når brukeren setter den selv.
     waterTempC:      { min: 5, max: 40, default: 21, inputId: 'water-temp' },
     waterTempManual: { bool: true, default: false },
+    // Metode: hvordan glutenet utvikles.
+    method:          { oneOf: ['noKnead', 'mixer'], default: 'noKnead' },
     // Hevemodus: påvirker tidsplanen.
     mode:            { oneOf: () => Object.keys(Logic.MODE_META), default: 'classic' },
     // Heveform: påvirker ingrediensene.
@@ -60,6 +62,10 @@
     // Nedtelling + varsel når hevingen er ferdig.
     alarm:           { bool: true, default: false }
   };
+
+  // Eltet deig trenger ikke tiden for å bygge gluten, og kan heve kortere.
+  const MIXER_FIELDS = { ...FIELDS, riseHours: { ...FIELDS.riseHours, min: 1 } };
+  const fieldsFor = state => (Logic.isMixer(state.method) ? MIXER_FIELDS : FIELDS);
 
   const allowedValues = f => (typeof f.oneOf === 'function' ? f.oneOf() : f.oneOf);
 
@@ -86,7 +92,7 @@
       parsed = { ...parsed, mode: 'cold', leaven: 'sourdough' };
     }
 
-    Object.entries(FIELDS).forEach(([name, f]) => {
+    Object.entries(fieldsFor(parsed)).forEach(([name, f]) => {
       const v = parsed[name];
       if (f.bool) {
         if (typeof v === 'boolean') state[name] = v;
@@ -164,7 +170,7 @@
 
   const serialize = state => JSON.stringify(state);
 
-  const api = { FIELDS, defaults, load, serialize, RESUME_LOOKAHEAD_MS };
+  const api = { FIELDS, fieldsFor, defaults, load, serialize, RESUME_LOOKAHEAD_MS };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (globalScope) globalScope.EltefrittPlantilstand = api;

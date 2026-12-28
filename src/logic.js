@@ -28,6 +28,18 @@
   // Små emner på brett er klare raskere.
   const ROLLS_SECOND_PROOF_HOURS = 1;
 
+  // Maskinelting. Starttemperaturen er en antakelse, ikke et valg: 2 °C feil
+  // flytter gjæren rundt 6 % ved kort heving, og temperaturen er uansett ikke
+  // kjent før gjæren er i deigen. 24 °C er nederst i King Arthurs 75–78 °F.
+  const KNEADED_DOUGH_TEMP_C = 24;
+  const KNEADED_DOUGH_MAX_TEMP_C = 26;
+  // Blanding pluss 5–8 min elting. Eltefri blanding er så kort at planen ikke
+  // regner den med.
+  const KNEAD_MIN = 15;
+
+  const isMixer = method => method === 'mixer';
+  const kneadMinutes = method => (isMixer(method) ? KNEAD_MIN : 0);
+
   const isRolls = product => product === 'rolls';
   const bakeMinutes = product => (isRolls(product) ? ROLLS_BAKE_MIN : BAKE_MIN);
   const secondProofHours = product => (isRolls(product) ? ROLLS_SECOND_PROOF_HOURS : SECOND_PROOF_HOURS);
@@ -341,6 +353,15 @@
     return effectivePhaseHours(bulkHours, roomTempC, T0, COOLING_TAU_HOURS);
   }
 
+  function plannedBulkHours(state, bulkHours) {
+    if (isMixer(state.method)) {
+      return effectivePhaseHours(bulkHours, state.temperatureC, KNEADED_DOUGH_TEMP_C, COOLING_TAU_HOURS);
+    }
+    const waterTempC = state.waterTempC != null ? state.waterTempC : state.temperatureC;
+    const hydration = state.hydration != null ? state.hydration : 75;
+    return effectiveBulkHours(bulkHours, state.temperatureC, waterTempC, hydration);
+  }
+
   // Kald etterheving: en romtemperert deig (etter bulk) som kjøler mot
   // kjøleskapstemp. Modellerer gjæringen som skjer mens deigen fortsatt er varm.
   function effectiveColdHours(coldHours, coldTempC, startTempC) {
@@ -349,17 +370,15 @@
 
   // 21°C-ekvivalente timer for gjærberegning (Q10 ≈ 2).
   function modeEffectiveHours(state) {
-    const waterTempC = state.waterTempC != null ? state.waterTempC : state.temperatureC;
-    const hydration = state.hydration != null ? state.hydration : 75;
     // Andrehevingen skjer ved romtemp etter at deigen har equilibrert, så den
     // bidrar med etterhevingstiden skalert med romtempfaktoren.
     const secondProofFactor = fermentationFactor(state.temperatureC);
     if (state.mode === 'classic') {
-      const bulk = effectiveBulkHours(state.riseHours, state.temperatureC, waterTempC, hydration);
+      const bulk = plannedBulkHours(state, state.riseHours);
       return bulk + secondProofHours(state.product) * secondProofFactor;
     }
     if (state.mode === 'cold') {
-      const bulk = effectiveBulkHours(state.bulkHours, state.temperatureC, waterTempC, hydration);
+      const bulk = plannedBulkHours(state, state.bulkHours);
       // Deigen går inn i kjøleskapet på romtemp og kjøler ned underveis.
       const cold = effectiveColdHours(state.coldHours, state.coldTempC, state.temperatureC);
       return bulk + cold;
@@ -368,9 +387,9 @@
   }
 
   function modeTotalMinutes(state) {
-    const bake = bakeMinutes(state.product);
-    if (state.mode === 'classic') return state.riseHours * 60 + secondProofHours(state.product) * 60 + bake;
-    if (state.mode === 'cold') return state.bulkHours * 60 + state.coldHours * 60 + bake;
+    const fixed = kneadMinutes(state.method) + bakeMinutes(state.product);
+    if (state.mode === 'classic') return state.riseHours * 60 + secondProofHours(state.product) * 60 + fixed;
+    if (state.mode === 'cold') return state.bulkHours * 60 + state.coldHours * 60 + fixed;
     return 0;
   }
 
@@ -379,8 +398,9 @@
   // bulkhevingen (da former du deigen). Kald: slutten av kald etterheving (da
   // skal brødet i ovnen). Ekskluderer alltid steketiden.
   function riseDoneMinutes(state) {
-    if (state.mode === 'classic') return state.riseHours * 60;
-    if (state.mode === 'cold') return (state.bulkHours + state.coldHours) * 60;
+    const knead = kneadMinutes(state.method);
+    if (state.mode === 'classic') return knead + state.riseHours * 60;
+    if (state.mode === 'cold') return knead + (state.bulkHours + state.coldHours) * 60;
     return 0;
   }
 
@@ -429,11 +449,17 @@
   function modePlanItems(state, start) {
     const rolls = isRolls(state.product);
     const bakeItem = { kind: 'duration', key: 'plan.bake', params: { minutes: bakeMinutes(state.product) } };
+    const bulkStart = addMinutes(start, kneadMinutes(state.method));
+    const kneadItems = isMixer(state.method) ? [
+      { kind: 'duration', key: 'plan.knead', params: { minutes: KNEAD_MIN } },
+      { kind: 'step', labelKey: 'plan.bulkStart', time: bulkStart }
+    ] : [];
     if (state.mode === 'classic') {
       const proof = secondProofHours(state.product);
-      const shape = addHours(start, state.riseHours);
+      const shape = addHours(bulkStart, state.riseHours);
       const bake = addHours(shape, proof);
       return [
+        ...kneadItems,
         { kind: 'duration', key: 'plan.bulk', params: { hours: state.riseHours, temp: { celsius: state.temperatureC } } },
         { kind: 'step', labelKey: rolls ? 'plan.shapeRolls' : 'plan.shapeClassic', time: shape },
         { kind: 'duration', key: 'plan.secondProof', params: { hours: proof } },
@@ -442,9 +468,10 @@
       ];
     }
     // cold
-    const shape = addHours(start, state.bulkHours);
+    const shape = addHours(bulkStart, state.bulkHours);
     const bake = addHours(shape, state.coldHours);
     return [
+      ...kneadItems,
       { kind: 'duration', key: 'plan.bulk', params: { hours: state.bulkHours, temp: { celsius: state.temperatureC } } },
       { kind: 'step', labelKey: rolls ? 'plan.shapeRollsCold' : 'plan.shapeCold', time: shape },
       { kind: 'duration', key: 'plan.cold', params: { hours: state.coldHours, temp: { celsius: state.coldTempC } } },
@@ -466,8 +493,15 @@
     return { titleKey: 'step.mix.dryTitle', bodyKey: 'step.mix.body.dry' };
   }
 
+  const kneadStep = leaven => ({
+    titleKey: 'step.knead.title',
+    bodyKey: 'step.knead.body',
+    params: { intro: { i18n: 'step.knead.intro.' + leaven }, temp: { celsius: KNEADED_DOUGH_MAX_TEMP_C } }
+  });
+
   const SOURDOUGH_CHECK = { titleKey: 'step.starterCheck.title', bodyKey: 'step.starterCheck.body' };
   const ADDINS_STEP = { titleKey: 'step.addins.title', bodyKey: 'step.addins.body' };
+  const ADDINS_MIXER_STEP = { titleKey: 'step.addins.title', bodyKey: 'step.addins.body.mixer' };
 
   const BAKE_PARAMS = {
     hot: { celsius: BAKE_POT_TEMP_C },
@@ -479,15 +513,18 @@
   function modeInstructions(state) {
     const leaven = state.leaven;
     const rolls = isRolls(state.product);
+    const mixer = isMixer(state.method);
     const steps = [];
     if (leaven === 'sourdough') steps.push(SOURDOUGH_CHECK);
-    if ((state.addins || []).some(a => a.pct > 0)) steps.push(ADDINS_STEP);
-    steps.push(blandStep(leaven));
+    if ((state.addins || []).some(a => a.pct > 0)) steps.push(mixer ? ADDINS_MIXER_STEP : ADDINS_STEP);
+    steps.push(mixer ? kneadStep(leaven) : blandStep(leaven));
 
     if (state.mode === 'classic') {
       steps.push({
         titleKey: 'step.bulk.title',
-        bodyKey: leaven === 'sourdough' ? 'step.bulk.body.classic.sourdough' : 'step.bulk.body.classic.yeast'
+        bodyKey: leaven === 'sourdough'
+          ? (mixer ? 'step.bulk.body.classic.sourdough.mixer' : 'step.bulk.body.classic.sourdough')
+          : 'step.bulk.body.classic.yeast'
       });
       if (rolls) {
         steps.push({ titleKey: 'step.shapeRolls.title', bodyKey: 'step.shapeRolls.body' });
@@ -504,7 +541,7 @@
       return steps;
     }
     // cold
-    steps.push({ titleKey: 'step.bulk.title', bodyKey: 'step.bulk.body.cold' });
+    steps.push({ titleKey: 'step.bulk.title', bodyKey: mixer ? 'step.bulk.body.cold.mixer' : 'step.bulk.body.cold' });
     if (rolls) {
       steps.push({ titleKey: 'step.shapeRollsCold.title', bodyKey: 'step.shapeRollsCold.body' });
       steps.push({ titleKey: 'step.coldProof.title', bodyKey: 'step.coldProof.body.rolls' });
@@ -593,6 +630,7 @@
   const api = {
     REF_TEMP, BAKE_MIN, SECOND_PROOF_HOURS,
     ROLLS_BAKE_MIN, ROLLS_SECOND_PROOF_HOURS, ROLLS_HYDRATION_OFFSET, ROLL_DOUGH_G,
+    KNEADED_DOUGH_TEMP_C, KNEAD_MIN, isMixer,
     isRolls, bakeMinutes, secondProofHours, rollCount,
     COOLING_TAU_HOURS, COLD_COOLING_TAU_HOURS,
     FLOUR_HEAT_CAPACITY, WATER_HEAT_CAPACITY,

@@ -125,7 +125,16 @@
     text['cold-time-value'] = { text: String(state.coldHours) };
     text['sour-inoculation-value'] = { text: String(state.sourInoculation) };
 
-    // ---- Hevemodus og heveform ----
+    // ---- Metode, hevemodus og heveform ----
+    const mixer = Logic.isMixer(state.method);
+    const mixerYeast = mixer && state.leaven !== 'sourdough';
+    text['method-detail'] = {
+      key: !mixer ? 'method.noKnead.detail'
+        : mixerYeast ? 'method.mixer.detail' : 'method.mixer.detail.sourdough'
+    };
+    text['rise-time-detail'] = { key: mixerYeast ? 'helper.riseTime.mixer' : 'helper.riseTime' };
+    hidden['water-temp-field'] = mixer;
+    hidden['water-temp-inline'] = mixer;
     Object.entries(Logic.MODE_META).forEach(([key, meta]) => {
       hidden[meta.controlsId] = state.mode !== key;
     });
@@ -143,9 +152,10 @@
     text['water-amount'] = { grams: waterTotal };
     text['water-temp-grams'] = { key: 'field.waterTemp.grams', params: { grams: { grams: waterTotal } } };
     // Temp-tallet vises alltid i inline-stepperen; sub-teksten sier bare fra
-    // når vannet fortsatt følger romtemp.
+    // når vannet fortsatt følger romtemp. Med maskin er vannet bare kaldt.
     const waterSub = [];
-    if (state.waterTempC === state.temperatureC) waterSub.push({ key: 'water.sub.roomTemp' });
+    if (mixer) waterSub.push({ key: 'water.sub.cold' });
+    else if (state.waterTempC === state.temperatureC) waterSub.push({ key: 'water.sub.roomTemp' });
     if (recipe.addins.water > 0) {
       if (waterSub.length) waterSub.push({ text: ' · ' });
       waterSub.push({ key: 'water.sub.addins', params: { grams: { grams: recipe.addins.water } } });

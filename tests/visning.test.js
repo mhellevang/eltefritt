@@ -296,3 +296,17 @@ test('tilsetninger: oppdelingen viser bare dem med andel', () => {
   assert.deepEqual(v.addins.breakdown, [{ type: 'linfro', pct: 8, grams: 40 }]);
   assert.equal(v.addins.rows.length, 2);
 });
+
+test('kjøkkenmaskin: vanntemperaturen er ikke et valg, vannet er kaldt', () => {
+  const { v } = view({ method: 'mixer' });
+  assert.equal(v.hidden['water-temp-field'], true);
+  assert.equal(v.hidden['water-temp-inline'], true);
+  assert.deepEqual(v.text['water-sub'], [{ key: 'water.sub.cold' }]);
+  assert.equal(view().v.hidden['water-temp-field'], false);
+});
+
+test('kjøkkenmaskin: lover ikke kortere heving for surdeig', () => {
+  const { v } = view({ method: 'mixer', leaven: 'sourdough' });
+  assert.equal(v.text['method-detail'].key, 'method.mixer.detail.sourdough');
+  assert.equal(v.text['rise-time-detail'].key, 'helper.riseTime');
+});

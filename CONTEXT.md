@@ -1,6 +1,6 @@
 # Eltefritt
 
-Kalkulator for eltefritt brød: brukeren velger brød, mel, heveform og
+Kalkulator for eltefritt brød: brukeren velger brød, mel, metode, heveform og
 hevemetode, og appen regner ut oppskrift, tidsplan og en alarm når hevingen er
 ferdig. Ordlista under er appens språk. Bruk disse ordene i kode, tekst og
 samtale.
@@ -8,8 +8,8 @@ samtale.
 ## Metoden
 
 **Eltefritt**:
-Bakemetoden appen dekker: høy hydrering og lang heving i stedet for elting, og
-steking i forvarmet jerngryte. Rundstykker er unntaket: samme deig, litt
+Bakemetoden appen er bygd rundt: høy hydrering og lang heving i stedet for
+elting, og steking i forvarmet jerngryte. Rundstykker er unntaket: samme deig, litt
 stivere, stekt på brett.
 _Unngå_: no-knead, Lahey-metoden
 
@@ -18,6 +18,11 @@ Hva deigen skal bli: Brød eller Rundstykker. Bestemmer hydreringsområde,
 etterheving, steking og utstyr. Standard er Brød.
 _Unngå_: produkt, fasong, type
 
+**Metode**:
+Hvordan glutenet utvikles: Eltefri eller Kjøkkenmaskin. Bestemmer hvor kort
+bulkhevingen kan være. Standard er Eltefri. Samme begrep som i Eltevill.
+_Unngå_: hevemetode, det er noe annet
+
 **Heveform**:
 Hva som får deigen til å heve: tørrgjær, ferskgjær eller surdeig. Bestemmer
 ingrediensene.
@@ -25,8 +30,8 @@ _Unngå_: gjærtype, hevemiddel
 
 **Hevemetode**:
 Hvordan hevingen er lagt opp i tid: Klassisk eller Kald etterheving. Bestemmer
-tidsplanen. Uavhengig av heveform, så surdeig kan brukes i begge.
-_Unngå_: hevemodus, modus, metode alene
+tidsplanen. Uavhengig av metode og heveform, så surdeig kan brukes i begge.
+_Unngå_: hevemodus, modus, metode alene (det er Eltefri eller Kjøkkenmaskin)
 
 **Klassisk**:
 Hevemetoden med lang bulkheving på romtemperatur og kort etterheving før
@@ -39,11 +44,11 @@ ellers, den er bare kald.
 
 ## Fasene
 
-Rekkefølgen er alltid bland, bulkheving, forming, etterheving, steking,
+Rekkefølgen er alltid bland eller elt, bulkheving, forming, etterheving, steking,
 avkjøling.
 
 **Bulkheving**:
-Første heving, hele deigen i bollen, fra blanding til forming. Skjer alltid på
+Første heving, hele deigen i bollen, fra blanding eller elting til forming. Skjer alltid på
 romtemperatur.
 _Unngå_: hevetid, ønsket hevetid, førsteheving, bulk alene
 
@@ -109,11 +114,12 @@ Temperaturen deigen hever i. Referansen alt annet måles mot er 21 °C.
 
 **Vanntemperatur**:
 Temperaturen på vannet i deigen. Følger romtemperatur til brukeren setter den
-selv, og er måten å styre starttemperaturen i deigen.
+selv, og er måten å styre starttemperaturen i deigen. Gjelder bare Eltefri.
 
 **Deigtemperatur**:
 Temperaturen i deigen. Utledet, aldri satt: den starter som en vekting av
-vann og mel etter varmekapasitet, og glir mot omgivelsene.
+vann og mel etter varmekapasitet, og glir mot omgivelsene. Med Kjøkkenmaskin
+antas den å starte på 24 °C.
 
 **Kjøleskapstemperatur**:
 Temperaturen i den kalde etterhevingen. Standard er 6 °C, ikke 4 °C, fordi

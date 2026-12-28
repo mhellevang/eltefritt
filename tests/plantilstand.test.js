@@ -200,3 +200,9 @@ test('load: summen av tilsetninger holdes under taket', () => {
 test('defaults: ingen tilsetninger', () => {
   assert.deepEqual(P.defaults().addins, []);
 });
+
+test('load: kort bulkheving krever kjøkkenmaskin', () => {
+  assert.equal(P.load({ method: 'mixer', riseHours: 2 }, NOW).state.riseHours, 2);
+  assert.equal(P.load({ riseHours: 2 }, NOW).state.riseHours, P.FIELDS.riseHours.default);
+  assert.equal(P.load({ riseHours: 8 }, NOW).state.method, 'noKnead');
+});
