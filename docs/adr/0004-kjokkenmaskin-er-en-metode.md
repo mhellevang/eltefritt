@@ -7,7 +7,8 @@ hevemetode. Eltefri er standard.
 I en eltefri deig er det tiden som bygger glutenet, og derfor er korteste
 bulkheving i Klassisk 4 timer. Maskinen gjør den jobben på forhånd, så med
 Kjøkkenmaskin er grensen 1 time. Hevebudsjettet (ADR 0001) regnes likt for
-begge. Hydrering, forming og steking er også uendret.
+begge. Gjærbrød etterhever 1 time i stedet for 1,5 i Klassisk, som i de eltede
+oppskriftene vi har sammenlignet med. Hydrering og steking er uendret.
 
 ## Deigtemperaturen er en antakelse
 

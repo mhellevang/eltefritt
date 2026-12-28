@@ -638,7 +638,8 @@ test('kjøkkenmaskin: eltingen kommer før hevingen i plan, alarm og totaltid', 
   ['classic', 'cold'].forEach(mode => {
     const state = { ...mixerState, mode };
     const plain = { ...state, method: 'noKnead' };
-    assert.equal(L.modeTotalMinutes(state) - L.modeTotalMinutes(plain), L.KNEAD_MIN);
+    const shorterProof = mode === 'classic' ? (L.SECOND_PROOF_HOURS - L.KNEADED_SECOND_PROOF_HOURS) * 60 : 0;
+    assert.equal(L.modeTotalMinutes(state) - L.modeTotalMinutes(plain), L.KNEAD_MIN - shorterProof);
     assert.equal(L.riseDoneMinutes(state) - L.riseDoneMinutes(plain), L.KNEAD_MIN);
 
     const items = L.modePlanItems(state, start);
@@ -664,4 +665,17 @@ test('kjøkkenmaskin: ingen instruks ber deg la være å elte eller brette deige
       });
     }
   }
+});
+
+test('kjøkkenmaskin: kortere etterheving for gjærbrød, ikke for surdeig', () => {
+  const start = new Date(2020, 0, 1, 10, 0);
+  const proof = extra => L.modePlanItems({ ...mixerState, ...extra }, start)
+    .find(i => i.key === 'plan.secondProof').params.hours;
+  const shapeHours = extra => L.modeInstructions({ ...mixerState, ...extra })
+    .find(s => s.bodyKey === 'step.shape.body').params.hours;
+  assert.equal(proof({}), L.KNEADED_SECOND_PROOF_HOURS);
+  assert.equal(proof({ leaven: 'sourdough' }), L.SECOND_PROOF_HOURS);
+  assert.equal(proof({ method: 'noKnead' }), L.SECOND_PROOF_HOURS);
+  assert.equal(shapeHours({}), '~1');
+  assert.equal(shapeHours({ leaven: 'sourdough' }), '1–2');
 });

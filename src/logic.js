@@ -27,6 +27,9 @@
   const SECOND_PROOF_HOURS = 1.5;
   // Små emner på brett er klare raskere.
   const ROLLS_SECOND_PROOF_HOURS = 1;
+  // Eltede gjærbrød etterhever 45–60 min i oppskriftene i README. Kildene
+  // dekker ikke surdeig, som beholder den lange.
+  const KNEADED_SECOND_PROOF_HOURS = 1;
 
   // Maskinelting. Starttemperaturen er en antakelse, ikke et valg: 2 °C feil
   // flytter gjæren rundt 6 % ved kort heving, og temperaturen er uansett ikke
@@ -42,7 +45,10 @@
 
   const isRolls = product => product === 'rolls';
   const bakeMinutes = product => (isRolls(product) ? ROLLS_BAKE_MIN : BAKE_MIN);
-  const secondProofHours = product => (isRolls(product) ? ROLLS_SECOND_PROOF_HOURS : SECOND_PROOF_HOURS);
+  function secondProofHours({ product, method, leaven }) {
+    if (isRolls(product)) return ROLLS_SECOND_PROOF_HOURS;
+    return isMixer(method) && leaven !== 'sourdough' ? KNEADED_SECOND_PROOF_HOURS : SECOND_PROOF_HOURS;
+  }
   const rollCount = doughGrams => Math.max(1, Math.round(doughGrams / ROLL_DOUGH_G));
 
   // Newtons avkjøling: en typisk eltefritt-deig (500–1000 g) i tildekket
@@ -375,7 +381,7 @@
     const secondProofFactor = fermentationFactor(state.temperatureC);
     if (state.mode === 'classic') {
       const bulk = plannedBulkHours(state, state.riseHours);
-      return bulk + secondProofHours(state.product) * secondProofFactor;
+      return bulk + secondProofHours(state) * secondProofFactor;
     }
     if (state.mode === 'cold') {
       const bulk = plannedBulkHours(state, state.bulkHours);
@@ -388,7 +394,7 @@
 
   function modeTotalMinutes(state) {
     const fixed = kneadMinutes(state.method) + bakeMinutes(state.product);
-    if (state.mode === 'classic') return state.riseHours * 60 + secondProofHours(state.product) * 60 + fixed;
+    if (state.mode === 'classic') return state.riseHours * 60 + secondProofHours(state) * 60 + fixed;
     if (state.mode === 'cold') return state.bulkHours * 60 + state.coldHours * 60 + fixed;
     return 0;
   }
@@ -455,7 +461,7 @@
       { kind: 'step', labelKey: 'plan.bulkStart', time: bulkStart }
     ] : [];
     if (state.mode === 'classic') {
-      const proof = secondProofHours(state.product);
+      const proof = secondProofHours(state);
       const shape = addHours(bulkStart, state.riseHours);
       const bake = addHours(shape, proof);
       return [
@@ -532,7 +538,11 @@
         steps.push({ titleKey: 'step.cool.title', bodyKey: 'step.cool.body.rolls' });
         return steps;
       }
-      steps.push({ titleKey: 'step.shape.title', bodyKey: 'step.shape.body' });
+      steps.push({
+        titleKey: 'step.shape.title',
+        bodyKey: 'step.shape.body',
+        params: { hours: secondProofHours(state) === SECOND_PROOF_HOURS ? '1–2' : '~1' }
+      });
       steps.push({ titleKey: 'step.bake.title', bodyKey: 'step.bake.body', params: BAKE_PARAMS });
       steps.push({
         titleKey: 'step.cool.title',
@@ -629,7 +639,7 @@
 
   const api = {
     REF_TEMP, BAKE_MIN, SECOND_PROOF_HOURS,
-    ROLLS_BAKE_MIN, ROLLS_SECOND_PROOF_HOURS, ROLLS_HYDRATION_OFFSET, ROLL_DOUGH_G,
+    ROLLS_BAKE_MIN, ROLLS_SECOND_PROOF_HOURS, KNEADED_SECOND_PROOF_HOURS, ROLLS_HYDRATION_OFFSET, ROLL_DOUGH_G,
     KNEADED_DOUGH_TEMP_C, KNEAD_MIN, isMixer,
     isRolls, bakeMinutes, secondProofHours, rollCount,
     COOLING_TAU_HOURS, COLD_COOLING_TAU_HOURS,

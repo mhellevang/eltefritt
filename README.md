@@ -36,7 +36,7 @@ Effektive timer = Σ fase_time × 2^((T - 21°C) / 10)   ← over ~10 °C
 
 Referansepunktet er 0,23 % tørrgjær for 14 timers heving ved 21 °C. Ferskgjær ≈ tørrgjær × 3. Med surdeig antas 100%-hydrert starter; halvparten av starter-vekten regnes som mel og halvparten som vann, og trekkes fra de mengdene du blander inn.
 
-Effektive timer er litt mer nyansert enn formelen over antyder: når vannet er varmere eller kjøligere enn rommet integreres temperaturfaktoren mens deigtemperaturen glir mot romtemp via Newtons avkjøling (vektet etter mel/vann sin varmekapasitet). I kald modus modelleres på samme måte at en romtemperert deig fortsetter å gjære mens den kjøler ned i kjøleskapet. Klassisk modus regner med en andreheving på ~1,5 t (1 t for rundstykker) i tillegg til bulken.
+Effektive timer er litt mer nyansert enn formelen over antyder: når vannet er varmere eller kjøligere enn rommet integreres temperaturfaktoren mens deigtemperaturen glir mot romtemp via Newtons avkjøling (vektet etter mel/vann sin varmekapasitet). I kald modus modelleres på samme måte at en romtemperert deig fortsetter å gjære mens den kjøler ned i kjøleskapet. Klassisk modus regner med en andreheving på ~1,5 t (1 t for rundstykker og eltede gjærbrød) i tillegg til bulken.
 
 Under ~10 °C faller gjæraktiviteten brattere enn Q10 ≈ 2 tilsier: der brukes Ratkowsky-formen rate ∝ (T − 1 °C)², skjøtt kontinuerlig mot Q10-kurven ved 10 °C, slik at gjæren er nær dvale ved kjøleskapstemp. Dette matcher [The Sourdough Journeys](https://thesourdoughjourney.com/) observasjon om at nesten all kjøleskapsgjæring skjer i nedkjølingsfasen.
 
@@ -44,7 +44,18 @@ Under ~10 °C faller gjæraktiviteten brattere enn Q10 ≈ 2 tilsier: der brukes
 
 Eltet deig antas å være 24 °C når bulkhevingen starter, uavhengig av vanntemperaturen. King Arthur anbefaler [75–78 °F](https://www.kingarthurbaking.com/blog/2018/05/29/desired-dough-temperature) (24–26 °C) for hvetedeig. To grader feil flytter gjærmengden rundt 6 % ved kort heving.
 
-Ved 21 °C gir modellen 1,2 % tørrgjær for 1 t bulkheving og 0,85 % for 2 t. King Arthurs [enkleste brød](https://www.kingarthurbaking.com/recipes/the-easiest-loaf-of-bread-youll-ever-bake-recipe) bruker rundt 1,2 % og [formbrødet](https://www.kingarthurbaking.com/recipes/classic-sandwich-bread-recipe) rundt 1,7 %, begge med 1–2 t førsteheving. Modellen ligger altså i nedre del.
+Eltede gjærbrød etterhever 1 t i Klassisk. King Arthurs [enkleste brød](https://www.kingarthurbaking.com/recipes/the-easiest-loaf-of-bread-youll-ever-bake-recipe) og [hearth bread](https://www.kingarthurbaking.com/recipes/hearth-bread-recipe) bruker 45 min, [formbrødet](https://www.kingarthurbaking.com/recipes/classic-sandwich-bread-recipe) og [BBC Good Food](https://www.bbcgoodfood.com/recipes/easy-white-bread) 1 t. Surdeig beholder 1,5 t.
+
+Ved 21 °C gir modellen 1,5 % tørrgjær for 1 t bulkheving og 0,97 % for 2 t. Regnet med oppskriftenes egne hevetider og antatte temperaturer treffer den de magre brødene godt:
+
+| Oppskrift | Oppskriften | Modellen |
+|---|---|---|
+| King Arthur, enkleste brød | 1,2 % | 1,1 % |
+| King Arthur, hearth bread | 1,0 % | 1,1 % |
+| BBC Good Food | 1,4 % | 1,3 % |
+| Forkish, [Saturday White](https://www.penguin.com.au/recipes/3995-the-saturday-white-bread) | 0,40 % | 0,46 % |
+
+Brød med smør og sukker kan bruke 40–70 % mer gjær enn modellen sier.
 
 Eltetiden på 5–8 min er fra formbrødet (5–7 min) og [America's Test Kitchen](https://www.americastestkitchen.com/articles/374-Bread-Baking-101-How-to-Knead-Dough) (8 min). Rug bør eltes [roligere enn hvete](https://www.kingarthurbaking.com/blog/2016/03/23/make-jewish-rye-bread-part-2). Eltesteget på 15 min i bakeplanen er et anslag.
 
